@@ -1,0 +1,19 @@
+<?svml using="@hypit/text/svs@1"?>
+<sheet version="1" id="telukintan3d">
+  text-template.scene { separator: paragraph; }
+  text-template.scene.block.style {
+    kind: literal;
+    order: 10;
+    text: "3D cartoon world with full 3D toon-shaded bean-head character meshes and 3D sculpted animals, bold inverted-hull black ink outlines, 2D facial expressions, bright tropical daylight lighting, crisp 3D props and readable signage, 9:16 vertical framing.";
+  }
+  text-template.scene.block.action {
+    kind: slot;
+    order: 20;
+    slot: action;
+  }
+  text-template.scene.block.camera {
+    kind: slot;
+    order: 30;
+    slot: camera;
+  }
+</sheet>

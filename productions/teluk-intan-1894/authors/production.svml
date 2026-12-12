@@ -1,0 +1,67 @@
+<?svml using="@hypit/markup@1"?>
+<svml>
+  <import as="audio" from="@hypit/audio-track@1"/>
+  <import as="visual" from="@hypit/visual-track@1"/>
+  <import from="@hypit/script@1"/>
+  <import as="text" from="@hypit/text@1"/>
+  <import as="mediaop" from="@hypit/media-operations@1"/>
+  <import as="whisperx" from="@hypit/whisperx@1"/>
+  <import as="semantic" from="@hypit/narrative-temporal@1"/>
+  <import as="media" from="@hypit/media@1"/>
+  <import as="time" from="@hypit/timeline-author@1"/>
+  <import as="space" from="@hypit/spatial@1"/>
+  <import as="fonts" from="@hypit/fontsource@1"/>
+  <import as="typo" from="@hypit/text-fine@1"/>
+  <import as="film" from="@hypit/film@1"/>
+  <import as="html" from="@hypit/html-video@1"/>
+  <import as="look" source="./look.svs"/>
+  <import as="kit" source="./direction.svs"/>
+
+  <script id="story">
+    <hook><NARRATOR>@{paradox}Pada tahun seribu lapan ratus sembilan puluh empat, seekor gajah liar berdiri di atas landasan kereta api di Malaysia, dan gajah itu menang.@{/paradox}</NARRATOR></hook>
+    <setup><NARRATOR>Kisah ini berlaku pada tujuh belas September seribu lapan ratus sembilan puluh empat di Teluk Anson, yang kini dikenali sebagai Teluk Intan, Perak. Sebuah kereta api wap tiga gerabak sedang membawa penumpang dan tauke lombong menuju ke Teluk Anson.</NARRATOR></setup>
+    <escalation><NARRATOR>Tiba-tiba, pemandu kereta api ternampak sekawanan gajah di tengah landasan. Di hadapan sekali, seekor gajah jantan besar langsung tidak berganjak. Orang kampung percaya ketua kawanan itu sedang melindungi kawanannya, malah ada yang kata ia menuntut bela atas kematian anak gajah yang pernah dilanggar di situ.</NARRATOR></escalation>
+    <conflict><NARRATOR>Kereta api semakin dekat, dan gajah jantan itu terus merempuh lokomotif dari hadapan! Dentuman kuat itu membuatkan lokomotif dan gerabak tergelincir dari landasan.</NARRATOR></conflict>
+    <payoff><NARRATOR>@{win}Walaupun gajah berani itu mati di tempat kejadian, pihak British begitu kagum dengan keberaniannya sehingga mereka membina sebuah papan tanda peringatan di Sungai Kerawai yang kekal berdiri sampai hari ini. Seekor gajah, berjaya menumbangkan kereta api besi.@{/win}</NARRATOR></payoff>
+  </script>
+
+  <space:Canvas id="canvas" width="720" height="1280"/>
+  <time:Clock id="clock" frame-rate="30"/>
+  <space:Frame id="full" within={canvas.bounds}
+    left="0%" top="0%" right="100%" bottom="100%"/>
+  <space:Frame id="caption-frame" within={canvas.bounds}
+    left="8%" top="64%" right="92%" bottom="76%"/>
+
+  <media:Audio id="narration-src" src="../assets/voiceover.wav"/>
+  <mediaop:Normalize id="narration-media" source={narration-src.audio} clock={clock}
+    audio="default" span-authority="audio"/>
+
+  <whisperx:Alignment id="story-alignment" narrative={story}
+    media={narration-media.media} domain={narration-media.domain} language="ms"/>
+
+  <time:Timeline id="main-timeline" clock={clock} end="narration.end">
+    <time:Window id="narration" from="start" for={narration-media.extent}/>
+    <time:Window id="bgm-bed" from="story.segment.setup.start" to="narration.end"/>
+  </time:Timeline>
+
+  <semantic:Projection id="story-time" narrative={story} timeline={main-timeline.timeline}>
+    <semantic:Map alignment={story-alignment.alignment} domain={narration-media.domain} window={main-timeline.narration}/>
+  </semantic:Projection>
+
+  <media:Audio id="bgm-src" src="../assets/bgm.wav"/>
+  <audio:Track id="sound-mix" timeline={main-timeline.timeline}>
+    <audio:Clip id="vo-clip" source={narration-media.media} during={main-timeline.narration} gain="1.0"/>
+    <audio:Clip id="bgm-clip" source={bgm-src.audio} during={main-timeline.bgm-bed} gain="0.18"/>
+  </audio:Track>
+
+  <fonts:Face id="caption-font" package="@fontsource-variable/inter" weight="800" style="normal"/>
+  <typo:Style id="caption-style" recipe={look.text.caption} font={caption-font}>
+    <typo:Fill color="#FFFFFF"/>
+    <typo:Stroke color="#000000" width="6"/>
+  </typo:Style>
+
+  <film:Film id="main" canvas={canvas.canvas} timeline={main-timeline.timeline} appearance={look.film.main}>
+    <film:Track source={sound-mix.audio}/>
+  </film:Film>
+  <html:Video id="final" composition={main.composition} timeline={main-timeline.timeline}/>
+</svml>

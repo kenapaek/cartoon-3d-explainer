@@ -1,0 +1,19 @@
+<?svml using="@hypit/text/svs@1"?>
+<sheet version="1" id="cartoon3d">
+  text-template.scene { separator: paragraph; }
+  text-template.scene.block.style {
+    kind: literal;
+    order: 10;
+    text: "3D cartoon world with full 3D toon-shaded bean-head character meshes (3D heads, hair, torsos, capsule limbs) with inverted-hull black ink outlines and 2D facial expressions, bold black ink outlines, flat toon shading, bright daylight lighting, crisp 3D props and readable signage, 9:16 vertical framing.";
+  }
+  text-template.scene.block.action {
+    kind: slot;
+    order: 20;
+    slot: action;
+  }
+  text-template.scene.block.camera {
+    kind: slot;
+    order: 30;
+    slot: camera;
+  }
+</sheet>
