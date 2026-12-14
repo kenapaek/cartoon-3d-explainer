@@ -1,64 +1,42 @@
-import { useSceneFrame } from "./frame";
 import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
+import { useSceneFrame } from "./frame";
 
-export function getWhipPanStyle(
-  frame: number,
-  cutFrames: number[],
-  duration = 12
-): React.CSSProperties {
-  const half = duration / 2;
-  for (const cut of cutFrames) {
-    const delta = frame - cut;
-    if (Math.abs(delta) <= half) {
-      if (delta < 0) {
-        // Outgoing shot whips fast to the left
-        const p = (delta + half) / half; // 0 -> 1
-        const tx = interpolate(p, [0, 1], [0, -720]);
-        const blur = interpolate(p, [0, 1], [0, 14]);
-        return {
-          transform: `translateX(${tx}px) scale(${1 + p * 0.08})`,
-          filter: `blur(${blur}px)`,
-        };
-      } else {
-        // Incoming shot whips fast in from the right
-        const p = delta / half; // 0 -> 1
-        const tx = interpolate(p, [0, 1], [720, 0]);
-        const blur = interpolate(p, [0, 1], [14, 0]);
-        return {
-          transform: `translateX(${tx}px) scale(${1 + (1 - p) * 0.08})`,
-          filter: `blur(${blur}px)`,
-        };
-      }
-    }
-  }
-  return {};
+export interface WhipPanEvent {
+  frame: number;
+  direction: "left" | "right";
 }
 
-export const WhipPan: React.FC<{ atFrame: number; duration?: number }> = ({
-  atFrame,
-  duration = 12,
-}) => {
+export const WhipPanOverlay: React.FC<{ events: WhipPanEvent[] }> = ({ events }) => {
   const frame = useSceneFrame();
-  const half = duration / 2;
-  const dist = Math.abs(frame - atFrame);
-  if (dist > half) return null;
+  const half = 4;
 
-  const opacity = interpolate(dist, [0, half], [0.95, 0], {
+  const active = events.find((e) => Math.abs(frame - e.frame) <= half);
+  if (!active) return null;
+
+  const progress = (frame - (active.frame - half)) / (half * 2);
+  const opacity = interpolate(progress, [0, 0.5, 1], [0, 0.88, 0], {
+    extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const shift = interpolate(frame - atFrame, [-half, half], [360, -360]);
+  const shift =
+    active.direction === "left"
+      ? interpolate(progress, [0, 1], [120, -120])
+      : interpolate(progress, [0, 1], [-120, 120]);
 
   return (
-    <AbsoluteFill
-      style={{
-        opacity,
-        transform: `translateX(${shift}px)`,
-        background:
-          "linear-gradient(90deg, rgba(15,23,42,0.75) 0%, rgba(255,255,255,0.55) 28%, rgba(56,189,248,0.45) 50%, rgba(255,255,255,0.55) 72%, rgba(15,23,42,0.75) 100%)",
-        filter: "blur(8px)",
-        pointerEvents: "none",
-      }}
-    />
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: -160,
+          opacity,
+          transform: `translateX(${shift}px) skewX(${active.direction === "left" ? -14 : 14}deg)`,
+          background:
+            "repeating-linear-gradient(90deg, rgba(255,255,255,0.0) 0px, rgba(255,255,255,0.55) 28px, rgba(15,23,42,0.45) 56px, rgba(255,255,255,0.0) 96px)",
+          filter: "blur(8px)",
+        }}
+      />
+    </AbsoluteFill>
   );
 };

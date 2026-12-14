@@ -1,150 +1,185 @@
 import * as THREE from "three";
 
-const cache = new Map<string, THREE.CanvasTexture>();
+export type FaceMood =
+  | "neutral"
+  | "happy"
+  | "smug"
+  | "shocked"
+  | "angry"
+  | "sweat"
+  | "glare";
 
-export function getWoodTexture(baseHex = "#78350F", grainHex = "#451A03"): THREE.CanvasTexture {
-  const key = `wood-${baseHex}-${grainHex}`;
-  if (cache.has(key)) return cache.get(key)!;
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = grainHex;
-  for (let y = 0; y < 256; y += 16) {
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, y + (y % 32 === 0 ? 2 : -2));
-    ctx.bezierCurveTo(85, y + 5, 170, y - 5, 256, y);
-    ctx.stroke();
-  }
-  ctx.lineWidth = 4;
-  ctx.strokeRect(0, 0, 256, 256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  cache.set(key, tex);
+const texCache = new Map<string, THREE.CanvasTexture>();
+
+const makeCanvasTex = (key: string, w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): THREE.CanvasTexture => {
+  const existing = texCache.get(key);
+  if (existing) return existing;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  draw(ctx);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  texCache.set(key, tex);
   return tex;
-}
+};
 
-export function getGrassTexture(): THREE.CanvasTexture {
-  const key = "grass";
-  if (cache.has(key)) return cache.get(key)!;
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#4D7C0F";
-  ctx.fillRect(0, 0, 256, 256);
-  const shades = ["#65A30D", "#84CC16", "#3F6212"];
-  for (let i = 0; i < 450; i++) {
-    const x = (i * 73) % 256;
-    const y = (i * 137) % 256;
-    ctx.fillStyle = shades[i % shades.length];
-    ctx.fillRect(x, y, 3, 10);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(16, 20);
-  cache.set(key, tex);
-  return tex;
-}
+export const getFaceTexture = (mood: FaceMood): THREE.CanvasTexture =>
+  makeCanvasTex(`face:${mood}`, 256, 256, (ctx) => {
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#111827";
+    ctx.fillStyle = "#111827";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-export function getBallastTexture(): THREE.CanvasTexture {
-  const key = "ballast-pebble-v2";
-  if (cache.has(key)) return cache.get(key)!;
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#78716C";
-  ctx.fillRect(0, 0, 256, 256);
-  const tones = ["#A8A29E", "#D6D3D1", "#57534E", "#8B857E", "#E7E5E4"];
-  for (let i = 0; i < 280; i++) {
-    const x = (i * 53 + (i % 7) * 11) % 256;
-    const y = (i * 97 + (i % 5) * 13) % 256;
-    const rx = 5 + (i % 5);
-    const ry = 4 + ((i * 3) % 4);
-    const rot = ((i * 19) % 314) / 100;
-    // Shadow rim
-    ctx.fillStyle = "#292524";
-    ctx.beginPath();
-    ctx.ellipse(x + 1, y + 1.5, rx + 0.8, ry + 0.8, rot, 0, Math.PI * 2);
-    ctx.fill();
-    // Pebble body
-    ctx.fillStyle = tones[i % tones.length];
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
-    ctx.fill();
-    // Top highlight dot
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.beginPath();
-    ctx.ellipse(x - 1.2, y - 1.2, rx * 0.4, ry * 0.35, rot, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 36);
-  cache.set(key, tex);
-  return tex;
-}
-
-export function getRivetedIronTexture(): THREE.CanvasTexture {
-  const key = "iron";
-  if (cache.has(key)) return cache.get(key)!;
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#94A3B8";
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = "#1E293B";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 2, 252, 252);
-  ctx.fillStyle = "#94A3B8";
-  for (let x = 16; x < 256; x += 32) {
-    for (const y of [14, 242]) {
+    // Eyes
+    if (mood === "shocked") {
+      for (const x of [86, 170]) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(x, 112, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(x, 112, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Open O mouth
+      ctx.fillStyle = "#991B1B";
       ctx.beginPath();
-      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx.ellipse(128, 176, 20, 28, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      // Raised brows
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(86, 74, 18, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(170, 74, 18, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else if (mood === "angry" || mood === "glare") {
+      // Narrow glaring eyes
+      for (const x of [86, 170]) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(x - 20, 102, 40, 18);
+        ctx.lineWidth = 6;
+        ctx.strokeRect(x - 20, 102, 40, 18);
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(x, 112, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Slanted brows
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(60, 82);
+      ctx.lineTo(110, 98);
+      ctx.moveTo(196, 82);
+      ctx.lineTo(146, 98);
+      ctx.stroke();
+      // Flat disappointed / stern mouth
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      if (mood === "glare") {
+        ctx.moveTo(96, 174);
+        ctx.lineTo(160, 174);
+      } else {
+        ctx.moveTo(94, 182);
+        ctx.quadraticCurveTo(128, 160, 162, 182);
+      }
+      ctx.stroke();
+    } else if (mood === "sweat") {
+      // Wide nervous eyes
+      for (const x of [86, 170]) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(x, 116, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(x, 118, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Wavy nervous mouth
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(92, 176);
+      ctx.bezierCurveTo(106, 164, 120, 188, 128, 176);
+      ctx.bezierCurveTo(136, 164, 150, 188, 164, 176);
+      ctx.stroke();
+      // Sweat drop
+      ctx.fillStyle = "#38BDF8";
+      ctx.beginPath();
+      ctx.moveTo(212, 62);
+      ctx.quadraticCurveTo(228, 92, 212, 102);
+      ctx.quadraticCurveTo(196, 92, 212, 62);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    } else if (mood === "happy" || mood === "smug") {
+      // Friendly dot eyes
+      for (const x of [86, 170]) {
+        ctx.beginPath();
+        ctx.arc(x, 114, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(x - 4, 110, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+      }
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      if (mood === "happy") {
+        ctx.arc(128, 154, 34, 0.15 * Math.PI, 0.85 * Math.PI);
+      } else {
+        ctx.moveTo(98, 168);
+        ctx.quadraticCurveTo(138, 182, 166, 154);
+      }
+      ctx.stroke();
+    } else {
+      // Neutral
+      for (const x of [86, 170]) {
+        ctx.beginPath();
+        ctx.arc(x, 116, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(104, 170);
+      ctx.lineTo(152, 170);
+      ctx.stroke();
     }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  cache.set(key, tex);
-  return tex;
-}
+  });
 
-export function getElephantSkinTexture(): THREE.CanvasTexture {
-  const key = "elephant-skin";
-  if (cache.has(key)) return cache.get(key)!;
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#CBD5E1";
-  ctx.fillRect(0, 0, 256, 256);
-  // Very subtle tonal hide variation (no high-contrast spots)
-  ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
-  for (let i = 0; i < 14; i++) {
-    const x = (i * 67) % 256;
-    const y = (i * 113) % 256;
-    ctx.beginPath();
-    ctx.ellipse(x, y, 24, 14, (i % 3) * 0.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // Subtle curved skin crease lines
-  ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
-  ctx.lineWidth = 2;
-  for (let y = 24; y < 256; y += 36) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(85, y + 6, 170, y - 6, 256, y);
-    ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
-  cache.set(key, tex);
-  return tex;
-}
+export const getSignTexture = (
+  text: string,
+  opts: { bg: string; fg: string; border?: string; sub?: string }
+): THREE.CanvasTexture =>
+  makeCanvasTex(`sign:${text}:${opts.bg}:${opts.fg}:${opts.sub ?? ""}`, 512, 256, (ctx) => {
+    ctx.fillStyle = opts.bg;
+    ctx.fillRect(0, 0, 512, 256);
+
+    ctx.strokeStyle = opts.border ?? "#111827";
+    ctx.lineWidth = 18;
+    ctx.strokeRect(9, 9, 494, 238);
+
+    ctx.fillStyle = opts.fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "900 68px sans-serif";
+    ctx.fillText(text, 256, opts.sub ? 105 : 128, 450);
+
+    if (opts.sub) {
+      ctx.font = "800 38px sans-serif";
+      ctx.fillText(opts.sub, 256, 180, 440);
+    }
+  });

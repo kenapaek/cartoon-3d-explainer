@@ -1,120 +1,101 @@
-name: Render 3D Cartoon Video
+name: Render 3D Explainer (15 Chunks)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       composition_id:
-        description: "Remotion Composition ID to render"
+        description: "Remotion composition ID"
         required: true
         default: "Main"
       total_frames:
-        description: "Total frames (30fps * duration_seconds)"
+        description: "Total frames to render"
         required: true
-        default: "1870"
+        default: "1803"
       audio_path:
-        description: "Mixed audio file path (relative to repo root)"
-        required: false
-        default: "productions/teluk-intan-1894/assets/mix.m4a"
+        description: "Path to mixed audio file"
+        required: true
+        default: "productions/chope-tissue/assets/mix.m4a"
 
 jobs:
-  render_chunks:
-    name: Render chunk ${{ matrix.chunk }}
+  render-chunks:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        chunk: [0, 1, 2, 3, 4]
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+          cache: "npm"
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Install Chrome headless dependencies
+      - name: Install headless Chromium deps
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq \
             libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
-            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-            libgbm1 libpango-1.0-0 libcairo2 \
-            $(apt-cache show libasound2t64 >/dev/null 2>&1 && echo libasound2t64 || echo libasound2)
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 \
+            libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
 
-      - name: Render chunk ${{ matrix.chunk }}
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Render chunk ${{ matrix.chunk }} / 15
         run: |
-          TOTAL=${{ github.event.inputs.total_frames || '1870' }}
-          COMPOSITION=${{ github.event.inputs.composition_id || 'Main' }}
-          CHUNK=${{ matrix.chunk }}
-          CHUNK_SIZE=$(( (TOTAL + 4) / 5 ))
-          START=$(( CHUNK * CHUNK_SIZE ))
-          END=$(( START + CHUNK_SIZE - 1 ))
-          if [ "$END" -ge "$TOTAL" ]; then
+          TOTAL="${{ inputs.total_frames || 1803 }}"
+          CHUNKS=15
+          IDX="${{ matrix.chunk }}"
+          START=$(( IDX * TOTAL / CHUNKS ))
+          END=$(( (IDX + 1) * TOTAL / CHUNKS - 1 ))
+          if [ "$IDX" -eq $(( CHUNKS - 1 )) ]; then
             END=$(( TOTAL - 1 ))
           fi
-          if [ "$START" -gt "$END" ]; then
-            echo "Empty chunk $CHUNK ($START > $END), skipping."
-            exit 0
-          fi
-          echo "Rendering frames ${START}-${END} of ${TOTAL} for ${COMPOSITION}"
-          npx remotion render src/index.ts "${COMPOSITION}" "chunk_${CHUNK}.mp4" \
+          echo "Rendering chunk $IDX: frames $START-$END"
+          PADDED=$(printf "%02d" "$IDX")
+          npx remotion render src/index.ts "${{ inputs.composition_id || 'Main' }}" "chunk_${PADDED}.mp4" \
             --frames="${START}-${END}" \
             --gl=swangle \
             --concurrency=2 \
             --timeout=120000 \
             --muted
 
-      - name: Upload rendered chunk
+      - name: Upload chunk artifact
         uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.chunk }}
-          path: chunk_${{ matrix.chunk }}.mp4
-          if-no-files-found: ignore
+          path: chunk_*.mp4
+          retention-days: 1
 
-  mux_final:
-    name: Concatenate chunks & mux audio
-    needs: render_chunks
+  concat-and-mux:
+    needs: render-chunks
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Download all chunks
+      - name: Download all 15 chunks
         uses: actions/download-artifact@v4
         with:
+          pattern: chunk-*
+          merge-multiple: true
           path: chunks
 
-      - name: Install ffmpeg
+      - name: Concat video chunks and mux audio
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-
-      - name: Concatenate chunks and mux audio
-        run: |
-          rm -f concat.txt
-          for i in 0 1 2 3 4; do
-            f="chunks/chunk-${i}/chunk_${i}.mp4"
-            if [ -f "$f" ]; then
-              echo "file '$PWD/$f'" >> concat.txt
-            fi
-          done
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ls -1 chunks/chunk_*.mp4 | sort | awk '{print "file \x27" $0 "\x27"}' > concat.txt
+          cat concat.txt
           ffmpeg -y -f concat -safe 0 -i concat.txt -c copy video_only.mp4
-          AUDIO="${{ github.event.inputs.audio_path || 'productions/teluk-intan-1894/assets/mix.m4a' }}"
-          if [ -n "$AUDIO" ] && [ -f "$AUDIO" ]; then
-            ffmpeg -y -i video_only.mp4 -i "$AUDIO" \
-              -c:v copy -c:a aac -b:a 256k -shortest final_render.mp4
-          else
-            cp video_only.mp4 final_render.mp4
-          fi
+          AUDIO="${{ inputs.audio_path || 'productions/chope-tissue/assets/mix.m4a' }}"
+          ffmpeg -y -i video_only.mp4 -i "$AUDIO" \
+            -c:v copy -c:a aac -b:a 256k -shortest \
+            final_render.mp4
+          ls -lh final_render.mp4
 
-      - name: Upload final MP4
+      - name: Upload final-render artifact
         uses: actions/upload-artifact@v4
         with:
           name: final-render
           path: final_render.mp4
+          retention-days: 14

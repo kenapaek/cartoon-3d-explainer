@@ -1,10 +1,12 @@
 import React from "react";
 import { AbsoluteFill, Composition, useCurrentFrame } from "remotion";
-import { TelukIntan1894 } from "./videos/teluk-intan-1894/TelukIntan1894";
+import { ChopeTissue, TOTAL_FRAMES } from "./videos/chope-tissue/ChopeTissue";
 import { FrameOverrideContext } from "./engine/frame";
 
+const MAX_FRAME = TOTAL_FRAMES - 1;
+
 const getActLabel = (f: number) =>
-  f < 192 ? "A1" : f < 570 ? "A2" : f < 1140 ? "A3" : f < 1440 ? "A4" : "A5";
+  f < 135 ? "A1" : f < 486 ? "A2" : f < 1086 ? "A3" : f < 1440 ? "A4" : "A5";
 
 const PreviewBadge: React.FC<{ idx: number; mapped: number }> = ({ idx, mapped }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -30,10 +32,10 @@ const PreviewBadge: React.FC<{ idx: number; mapped: number }> = ({ idx, mapped }
 
 const Preview60: React.FC = () => {
   const frame = useCurrentFrame();
-  const mapped = Math.min(1869, Math.round(frame * (1869 / 59)));
+  const mapped = Math.min(MAX_FRAME, Math.round(frame * (MAX_FRAME / 59)));
   return (
     <FrameOverrideContext.Provider value={mapped}>
-      <TelukIntan1894 />
+      <ChopeTissue />
       <PreviewBadge idx={frame} mapped={mapped} />
     </FrameOverrideContext.Provider>
   );
@@ -41,20 +43,19 @@ const Preview60: React.FC = () => {
 
 const Preview60B: React.FC = () => {
   const frame = useCurrentFrame();
-  const mapped = Math.min(1869, Math.round((frame + 0.5) * (1869 / 60)));
+  const mapped = Math.min(MAX_FRAME, Math.round((frame + 0.5) * (MAX_FRAME / 60)));
   return (
     <FrameOverrideContext.Provider value={mapped}>
-      <TelukIntan1894 />
+      <ChopeTissue />
       <PreviewBadge idx={frame} mapped={mapped} />
     </FrameOverrideContext.Provider>
   );
 };
 
-
 const TRANSITION_FRAMES: number[] = [
-  ...Array.from({ length: 15 }, (_, i) => 185 + i),
-  ...Array.from({ length: 15 }, (_, i) => 563 + i),
-  ...Array.from({ length: 15 }, (_, i) => 1133 + i),
+  ...Array.from({ length: 15 }, (_, i) => 128 + i),
+  ...Array.from({ length: 15 }, (_, i) => 479 + i),
+  ...Array.from({ length: 15 }, (_, i) => 1079 + i),
   ...Array.from({ length: 15 }, (_, i) => 1433 + i),
 ];
 
@@ -63,7 +64,7 @@ const PreviewTransitions: React.FC = () => {
   const mapped = TRANSITION_FRAMES[Math.min(59, frame)];
   return (
     <FrameOverrideContext.Provider value={mapped}>
-      <TelukIntan1894 />
+      <ChopeTissue />
       <PreviewBadge idx={frame} mapped={mapped} />
     </FrameOverrideContext.Provider>
   );
@@ -74,8 +75,8 @@ export const RemotionRoot: React.FC = () => {
     <>
       <Composition
         id="Main"
-        component={TelukIntan1894}
-        durationInFrames={1870}
+        component={ChopeTissue}
+        durationInFrames={TOTAL_FRAMES}
         fps={30}
         width={720}
         height={1280}

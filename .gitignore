@@ -1,6 +1,7 @@
 node_modules/
-.hypit/results/
+build/
+out/
 *.mp4
-*.mov
-.env
-.DS_Store
+!productions/**/assets/*.m4a
+productions/**/assets/voiceover.wav
+productions/**/assets/bgm.wav
