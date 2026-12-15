@@ -10,11 +10,15 @@ on:
       total_frames:
         description: "Total frames to render"
         required: true
-        default: "1803"
+        default: "1488"
       audio_path:
         description: "Path to mixed audio file"
         required: true
-        default: "productions/chope-tissue/assets/mix.m4a"
+        default: "productions/rm1-parking/assets/mix.m4a"
+      output_name:
+        description: "Output video filename without .mp4 (defaults to episode slug from audio_path)"
+        required: false
+        default: "rm1-parking-explainer"
 
 jobs:
   render-chunks:
@@ -29,7 +33,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
 
       - name: Install headless Chromium deps
         run: |
@@ -44,7 +47,7 @@ jobs:
 
       - name: Render chunk ${{ matrix.chunk }} / 15
         run: |
-          TOTAL="${{ inputs.total_frames || 1803 }}"
+          TOTAL="${{ inputs.total_frames || 1800 }}"
           CHUNKS=15
           IDX="${{ matrix.chunk }}"
           START=$(( IDX * TOTAL / CHUNKS ))
@@ -82,20 +85,41 @@ jobs:
           path: chunks
 
       - name: Concat video chunks and mux audio
+        env:
+          AUDIO_PATH: ${{ inputs.audio_path || 'productions/template/assets/mix.m4a' }}
+          OUTPUT_NAME: ${{ inputs.output_name }}
         run: |
+          if [ ! -f "$AUDIO_PATH" ]; then
+            echo "Audio file not found: $AUDIO_PATH (override audio_path input)" >&2
+            exit 1
+          fi
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           ls -1 chunks/chunk_*.mp4 | sort | awk '{print "file \x27" $0 "\x27"}' > concat.txt
           cat concat.txt
+          COUNT=$(wc -l < concat.txt)
+          if [ "$COUNT" -ne 15 ]; then
+            echo "Expected 15 chunks, found $COUNT" >&2
+            exit 1
+          fi
           ffmpeg -y -f concat -safe 0 -i concat.txt -c copy video_only.mp4
-          AUDIO="${{ inputs.audio_path || 'productions/chope-tissue/assets/mix.m4a' }}"
-          ffmpeg -y -i video_only.mp4 -i "$AUDIO" \
+          OUT_NAME="$OUTPUT_NAME"
+          if [ -z "$OUT_NAME" ]; then
+            OUT_NAME=$(printf '%s' "$AUDIO_PATH" | awk -F'/' '{for(i=1;i<=NF;i++) if($i=="productions" && i<NF) {print $(i+1); exit}}')
+          fi
+          OUT_NAME=$(printf '%s' "${OUT_NAME:-final_render}" | tr ' ' '-' | tr -cd 'A-Za-z0-9._-')
+          OUT_NAME="${OUT_NAME%.[mM][pP]4}"
+          OUT_NAME="${OUT_NAME:-final_render}"
+          OUT_FILE="${OUT_NAME}.mp4"
+          echo "OUT_NAME=${OUT_NAME}" >> "$GITHUB_ENV"
+          echo "OUT_FILE=${OUT_FILE}" >> "$GITHUB_ENV"
+          ffmpeg -y -i video_only.mp4 -i "$AUDIO_PATH" \
             -c:v copy -c:a aac -b:a 256k -shortest \
-            final_render.mp4
-          ls -lh final_render.mp4
+            "$OUT_FILE"
+          ls -lh "$OUT_FILE"
 
-      - name: Upload final-render artifact
+      - name: Upload rendered video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: final-render
-          path: final_render.mp4
+          name: ${{ env.OUT_NAME }}-video
+          path: ${{ env.OUT_FILE }}
           retention-days: 14

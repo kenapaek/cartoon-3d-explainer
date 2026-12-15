@@ -20,4 +20,4 @@ export const getToonGradientMap = (): THREE.DataTexture => {
 };
 
 export const OUTLINE_COLOR = "#111827";
-export const OUTLINE_SCALE = 1.06;
+export const OUTLINE_SCALE = 1.045;

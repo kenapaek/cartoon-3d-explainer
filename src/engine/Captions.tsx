@@ -18,7 +18,7 @@ export const Captions: React.FC<{ cues: CaptionCue[] }> = ({ cues }) => {
   if (!active) return null;
 
   const ageFrames = Math.max(0, (t - active.startSec) * fps);
-  const popScale = interpolate(ageFrames, [0, 3], [0.86, 1], {
+  const popScale = interpolate(ageFrames, [0, 3], [0.88, 1], {
     extrapolateRight: "clamp",
   });
 
@@ -27,19 +27,19 @@ export const Captions: React.FC<{ cues: CaptionCue[] }> = ({ cues }) => {
       <div
         style={{
           position: "absolute",
-          top: "68%",
-          left: "7%",
-          right: "7%",
+          top: "66.5%",
+          left: "10%",
+          right: "10%",
           transform: `translateY(-50%) scale(${popScale})`,
           fontFamily: "'Inter Variable', sans-serif",
           fontWeight: 900,
-          fontSize: 52,
+          fontSize: 34,
           lineHeight: 1.15,
           color: "#FFFFFF",
           textAlign: "center",
-          WebkitTextStroke: "8px #000000",
+          WebkitTextStroke: "9px #000000",
           paintOrder: "stroke fill",
-          textShadow: "0 5px 0 #000000",
+          textShadow: "0 3px 0 #000000",
         }}
       >
         {active.text}

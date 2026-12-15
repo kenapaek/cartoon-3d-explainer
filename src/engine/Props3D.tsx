@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import "@react-three/fiber";
 import * as THREE from "three";
 import { getToonGradientMap, OUTLINE_COLOR } from "./toon";
 import { getSignTexture } from "./textures";
@@ -226,10 +227,79 @@ export const Crown3D: React.FC<{ position?: [number, number, number]; scale?: nu
         <cylinderGeometry args={[0.32, 0.26, 0.22, 6]} />
         <meshToonMaterial color="#FACC15" gradientMap={grad} />
       </mesh>
-      <mesh scale={[1.08, 1.08, 1.08]}>
+      <mesh scale={[1.045, 1.045, 1.045]}>
         <cylinderGeometry args={[0.32, 0.26, 0.22, 6]} />
         <meshBasicMaterial color={OUTLINE_COLOR} side={THREE.BackSide} />
       </mesh>
     </group>
   );
 };
+
+/** Diegetic dark-bezel 3D display board for ticking counters & status flips (e.g. BALANCE / MILES / POINTS). */
+export const MonitorBoard3D: React.FC<{
+  title: string;
+  value: string;
+  bg?: string;
+  fg?: string;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  width?: number;
+  height?: number;
+  withStand?: boolean;
+}> = ({
+  title,
+  value,
+  bg = "#1E3A5F",
+  fg = "#FFFFFF",
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  width = 2.6,
+  height = 1.65,
+  withStand = true,
+}) => {
+  const tex = useMemo(
+    () => getSignTexture(title, { bg, fg, border: bg, sub: value }),
+    [title, value, bg, fg]
+  );
+  return (
+    <group position={position} rotation={rotation}>
+      <ToonBox args={[width, height, 0.16]} color="#111827" outline={1.03} />
+      <mesh position={[0, 0, 0.09]}>
+        <planeGeometry args={[width - 0.24, height - 0.24]} />
+        <meshBasicMaterial map={tex} />
+      </mesh>
+      {withStand && (
+        <ToonBox args={[0.24, 0.45, 0.2]} color="#111827" position={[0, -(height / 2 + 0.22), 0]} outline={1.04} />
+      )}
+    </group>
+  );
+};
+
+/** High-contrast angled stamp banner for UI punch-ins (e.g. FREE SHIPPING / CHOPED!). */
+export const StampBanner3D: React.FC<{
+  text: string;
+  bg?: string;
+  fg?: string;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+}> = ({
+  text,
+  bg = "#DC2626",
+  fg = "#FFFFFF",
+  position = [0, 0, 0],
+  rotation = [0, 0, -0.06],
+  scale = 1,
+}) => {
+  const tex = useMemo(() => getSignTexture(text, { bg, fg, border: "#FFFFFF" }), [text, bg, fg]);
+  return (
+    <group position={position} rotation={rotation} scale={scale}>
+      <ToonBox args={[2.1, 0.56, 0.1]} color={bg} outline={1.05} />
+      <mesh position={[0, 0, 0.06]}>
+        <planeGeometry args={[1.98, 0.46]} />
+        <meshBasicMaterial map={tex} />
+      </mesh>
+    </group>
+  );
+};
+

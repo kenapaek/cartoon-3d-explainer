@@ -1,0 +1,256 @@
+{
+  "durationSec": 49.6,
+  "totalFrames": 1488,
+  "acts": [
+    {
+      "id": "act1",
+      "startSec": 0.0,
+      "endSec": 6.205,
+      "pauseAfter": 0.35,
+      "nextStartSec": 6.555,
+      "text": "Lelaki ini parking kereta di mall paling mahal di Kuala Lumpur setiap hari, tapi dia cuma bayar satu ringgit je!",
+      "cues": [
+        "Lelaki ini",
+        "parking kereta",
+        "di mall mahal",
+        "setiap hari,",
+        "tapi bayar",
+        "RM1 je!"
+      ]
+    },
+    {
+      "id": "act2",
+      "startSec": 6.555,
+      "endSec": 16.989,
+      "pauseAfter": 0.35,
+      "nextStartSec": 17.339,
+      "text": "Ceritanya bermula bila mall ini sunyi. Pengurus pun buat promo gila: beli apa sahaja di kedai, dapat parking satu ringgit! Tapi mereka terlupa letak syarat belanja minimum.",
+      "cues": [
+        "Mall ini sunyi.",
+        "Pengurus buat",
+        "promo gila:",
+        "beli apa saja,",
+        "parking RM1!",
+        "Tapi mereka lupa",
+        "syarat minimum."
+      ]
+    },
+    {
+      "id": "act3",
+      "startSec": 17.339,
+      "endSec": 32.315,
+      "pauseAfter": 0.35,
+      "nextStartSec": 32.665,
+      "text": "Amir nampak peluang tu. Setiap pagi dia masuk parking empat puluh ringgit, jalan ke kios, beli sebiji gula-gula satu ringgit, lalu imbas resit di mesin. Sah! Parking jadi satu ringgit! Hari berganti bulan, satu pejabat ikut cara dia.",
+      "cues": [
+        "Amir nampak",
+        "peluang tu.",
+        "Parking RM40,",
+        "beli gula-gula",
+        "RM1.00,",
+        "imbas resit.",
+        "SAH! RM1!",
+        "Hari berganti bulan,",
+        "satu pejabat ikut!"
+      ]
+    },
+    {
+      "id": "act4",
+      "startSec": 32.665,
+      "endSec": 39.853,
+      "pauseAfter": 0.3,
+      "nextStartSec": 40.153,
+      "text": "Bila pengurus periksa akaun, dia terus berpeluh. Lot parking penuh sesak, tapi kedai cuma jual gula-gula satu ringgit!",
+      "cues": [
+        "Pengurus cek akaun,",
+        "terus berpeluh!",
+        "Parking penuh,",
+        "tapi kedai",
+        "jual gula-gula je?!"
+      ]
+    },
+    {
+      "id": "act5",
+      "startSec": 40.153,
+      "endSec": 49.086,
+      "pauseAfter": 0.45,
+      "nextStartSec": 49.536,
+      "text": "Pengurus terus tamatkan promo itu serta-merta. Tapi sudah terlambat! Amir berjaya jimat sepuluh ribu ringgit, siap melancong dengan duit parking satu ringgit!",
+      "cues": [
+        "Promo ditamat!",
+        "Tapi terlambat!",
+        "Amir jimat",
+        "RM10,000!",
+        "Hasil parking",
+        "RM1 je!"
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "startSec": 0.0,
+      "endSec": 0.947,
+      "text": "Lelaki ini"
+    },
+    {
+      "startSec": 0.947,
+      "endSec": 2.314,
+      "text": "parking kereta"
+    },
+    {
+      "startSec": 2.314,
+      "endSec": 3.471,
+      "text": "di mall mahal"
+    },
+    {
+      "startSec": 3.471,
+      "endSec": 4.627,
+      "text": "setiap hari,"
+    },
+    {
+      "startSec": 4.627,
+      "endSec": 5.574,
+      "text": "tapi bayar"
+    },
+    {
+      "startSec": 5.574,
+      "endSec": 6.205,
+      "text": "RM1 je!"
+    },
+    {
+      "startSec": 6.555,
+      "endSec": 8.132,
+      "text": "Mall ini sunyi."
+    },
+    {
+      "startSec": 8.132,
+      "endSec": 9.588,
+      "text": "Pengurus buat"
+    },
+    {
+      "startSec": 9.588,
+      "endSec": 10.801,
+      "text": "promo gila:"
+    },
+    {
+      "startSec": 10.801,
+      "endSec": 12.257,
+      "text": "beli apa saja,"
+    },
+    {
+      "startSec": 12.257,
+      "endSec": 13.592,
+      "text": "parking RM1!"
+    },
+    {
+      "startSec": 13.592,
+      "endSec": 15.29,
+      "text": "Tapi mereka lupa"
+    },
+    {
+      "startSec": 15.29,
+      "endSec": 16.989,
+      "text": "syarat minimum."
+    },
+    {
+      "startSec": 17.339,
+      "endSec": 18.765,
+      "text": "Amir nampak"
+    },
+    {
+      "startSec": 18.765,
+      "endSec": 20.192,
+      "text": "peluang tu."
+    },
+    {
+      "startSec": 20.192,
+      "endSec": 21.903,
+      "text": "Parking RM40,"
+    },
+    {
+      "startSec": 21.903,
+      "endSec": 23.757,
+      "text": "beli gula-gula"
+    },
+    {
+      "startSec": 23.757,
+      "endSec": 24.756,
+      "text": "RM1.00,"
+    },
+    {
+      "startSec": 24.756,
+      "endSec": 26.325,
+      "text": "imbas resit."
+    },
+    {
+      "startSec": 26.325,
+      "endSec": 27.466,
+      "text": "SAH! RM1!"
+    },
+    {
+      "startSec": 27.466,
+      "endSec": 30.033,
+      "text": "Hari berganti bulan,"
+    },
+    {
+      "startSec": 30.033,
+      "endSec": 32.315,
+      "text": "satu pejabat ikut!"
+    },
+    {
+      "startSec": 32.665,
+      "endSec": 34.411,
+      "text": "Pengurus cek akaun,"
+    },
+    {
+      "startSec": 34.411,
+      "endSec": 35.848,
+      "text": "terus berpeluh!"
+    },
+    {
+      "startSec": 35.848,
+      "endSec": 37.183,
+      "text": "Parking penuh,"
+    },
+    {
+      "startSec": 37.183,
+      "endSec": 38.107,
+      "text": "tapi kedai"
+    },
+    {
+      "startSec": 38.107,
+      "endSec": 39.853,
+      "text": "jual gula-gula je?!"
+    },
+    {
+      "startSec": 40.153,
+      "endSec": 41.996,
+      "text": "Promo ditamat!"
+    },
+    {
+      "startSec": 41.996,
+      "endSec": 43.981,
+      "text": "Tapi terlambat!"
+    },
+    {
+      "startSec": 43.981,
+      "endSec": 45.258,
+      "text": "Amir jimat"
+    },
+    {
+      "startSec": 45.258,
+      "endSec": 46.534,
+      "text": "RM10,000!"
+    },
+    {
+      "startSec": 46.534,
+      "endSec": 48.235,
+      "text": "Hasil parking"
+    },
+    {
+      "startSec": 48.235,
+      "endSec": 49.086,
+      "text": "RM1 je!"
+    }
+  ]
+}
