@@ -1,12 +1,12 @@
 import React from "react";
 import { AbsoluteFill, Composition, useCurrentFrame } from "remotion";
-import { ChopeTissue, TOTAL_FRAMES } from "./videos/chope-tissue/ChopeTissue";
+import { Rm1Parking, TOTAL_FRAMES } from "./videos/rm1-parking/Rm1Parking";
 import { FrameOverrideContext } from "./engine/frame";
 
 const MAX_FRAME = TOTAL_FRAMES - 1;
 
 const getActLabel = (f: number) =>
-  f < 135 ? "A1" : f < 486 ? "A2" : f < 1086 ? "A3" : f < 1440 ? "A4" : "A5";
+  f < 192 ? "A1" : f < 516 ? "A2" : f < 976 ? "A3" : f < 1200 ? "A4" : "A5";
 
 const PreviewBadge: React.FC<{ idx: number; mapped: number }> = ({ idx, mapped }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -35,7 +35,7 @@ const Preview60: React.FC = () => {
   const mapped = Math.min(MAX_FRAME, Math.round(frame * (MAX_FRAME / 59)));
   return (
     <FrameOverrideContext.Provider value={mapped}>
-      <ChopeTissue />
+      <Rm1Parking />
       <PreviewBadge idx={frame} mapped={mapped} />
     </FrameOverrideContext.Provider>
   );
@@ -46,17 +46,17 @@ const Preview60B: React.FC = () => {
   const mapped = Math.min(MAX_FRAME, Math.round((frame + 0.5) * (MAX_FRAME / 60)));
   return (
     <FrameOverrideContext.Provider value={mapped}>
-      <ChopeTissue />
+      <Rm1Parking />
       <PreviewBadge idx={frame} mapped={mapped} />
     </FrameOverrideContext.Provider>
   );
 };
 
 const TRANSITION_FRAMES: number[] = [
-  ...Array.from({ length: 15 }, (_, i) => 128 + i),
-  ...Array.from({ length: 15 }, (_, i) => 479 + i),
-  ...Array.from({ length: 15 }, (_, i) => 1079 + i),
-  ...Array.from({ length: 15 }, (_, i) => 1433 + i),
+  ...Array.from({ length: 15 }, (_, i) => 185 + i),
+  ...Array.from({ length: 15 }, (_, i) => 509 + i),
+  ...Array.from({ length: 15 }, (_, i) => 969 + i),
+  ...Array.from({ length: 15 }, (_, i) => 1193 + i),
 ];
 
 const PreviewTransitions: React.FC = () => {
@@ -64,7 +64,7 @@ const PreviewTransitions: React.FC = () => {
   const mapped = TRANSITION_FRAMES[Math.min(59, frame)];
   return (
     <FrameOverrideContext.Provider value={mapped}>
-      <ChopeTissue />
+      <Rm1Parking />
       <PreviewBadge idx={frame} mapped={mapped} />
     </FrameOverrideContext.Provider>
   );
@@ -75,7 +75,7 @@ export const RemotionRoot: React.FC = () => {
     <>
       <Composition
         id="Main"
-        component={ChopeTissue}
+        component={Rm1Parking}
         durationInFrames={TOTAL_FRAMES}
         fps={30}
         width={720}
